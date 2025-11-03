@@ -5,6 +5,7 @@ import Sidebar from '@/components/Sidebar';
 import DashboardHeader from '@/components/DashboardHeader';
 import StatBox from '@/components/StatBox';
 import DailyVisitorsChart from '@/components/DailyVisitorsChart';
+import EnhancedDailyVisitorsChart from '@/components/EnhancedDailyVisitorsChart';
 import ConversionRateChart from '@/components/ConversationRatioChart';
 import DailyAnalysisTable from '@/components/DailyAnalysisTable';
 import RecentConversations from '@/components/RecentConversations';
@@ -26,6 +27,7 @@ export default function ExecutiveDashboard() {
   const [totals, setTotals] = useState<DashboardTotals | null>(null);
   const [today, setToday] = useState<DashboardToday | null>(null);
   const [dailyVisitorsData, setDailyVisitorsData] = useState<DailyVisitorsData | null>(null);
+  const [enhancedDailyVisitorsData, setEnhancedDailyVisitorsData] = useState<Array<{date: string; visitors: number}>>([]);
   const [conversationRatioData, setConversationRatioData] = useState<ConversationRatioData | null>(null);
   const [dailyAnalysisData, setDailyAnalysisData] = useState<DailyAnalysisData[]>([]);
   const [recentConversationsData, setRecentConversationsData] = useState<RecentConversationData[]>([]);
@@ -45,7 +47,7 @@ export default function ExecutiveDashboard() {
       setLoading(true);
       setError(null);
 
-      const headers = token ? {
+      const headers: HeadersInit = token ? {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'
       } : { 'Content-Type': 'application/json' };
@@ -72,8 +74,8 @@ export default function ExecutiveDashboard() {
           visitors = visitorsData.items || visitorsData.users || [];
 
           // Filter visitors for this executive's region/department if applicable
-          if (user?.role !== 'admin' && user?.region) {
-            visitors = visitors.filter((v: any) => !v.region || v.region === user.region);
+          if (user?.role !== 'admin' && (user as any)?.region) {
+            visitors = visitors.filter((v: any) => !v.region || v.region === (user as any).region);
             totalVisitors = visitors.length;
           }
 
@@ -147,29 +149,37 @@ export default function ExecutiveDashboard() {
           setRecentConversationsData([]);
         }
 
-        // Create Daily Visitors Chart Data
-        const last7DaysLabels = Array.from({ length: 7 }, (_, i) => {
-          const date = new Date();
-          date.setDate(date.getDate() - (6 - i));
-          return date.toLocaleDateString('en-US', { weekday: 'short' });
-        });
+        // Create Daily Visitors Chart Data for Enhanced Chart
         const last7DaysData = Array.from({ length: 7 }, (_, i) => {
           const date = new Date();
           date.setDate(date.getDate() - (6 - i));
           const dayString = date.toISOString().split('T')[0];
-          return visitors.filter((v: any) => v.createdAt && v.createdAt.startsWith(dayString)).length;
+          const visitorCount = visitors.filter((v: any) => v.createdAt && v.createdAt.startsWith(dayString)).length;
+          return {
+            date: dayString,
+            visitors: visitorCount
+          };
         });
+
+        // Keep legacy data for backward compatibility
+        const last7DaysLabels = last7DaysData.map(item => {
+          const date = new Date(item.date);
+          return date.toLocaleDateString('en-US', { weekday: 'short' });
+        });
+        const last7DaysChartData = last7DaysData.map(item => item.visitors);
 
         setDailyVisitorsData({
           labels: last7DaysLabels,
           datasets: [{
             label: 'Daily Visitors',
-            data: last7DaysData,
+            data: last7DaysChartData,
             borderColor: 'rgb(59, 130, 246)',
-            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-            tension: 0.4
+            backgroundColor: 'rgba(59, 130, 246, 0.1)'
           }]
         });
+
+        // Set enhanced chart data
+        setEnhancedDailyVisitorsData(last7DaysData);
 
       } catch (e: any) {
         console.error('❌ Error loading executive dashboard data:', e);
@@ -183,10 +193,18 @@ export default function ExecutiveDashboard() {
             label: 'Daily Visitors',
             data: [8, 12, 6, 10, 15, 11, 18],
             borderColor: 'rgb(59, 130, 246)',
-            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-            tension: 0.4
+            backgroundColor: 'rgba(59, 130, 246, 0.1)'
           }]
         });
+        setEnhancedDailyVisitorsData([
+          { date: '2024-01-01', visitors: 8 },
+          { date: '2024-01-02', visitors: 12 },
+          { date: '2024-01-03', visitors: 6 },
+          { date: '2024-01-04', visitors: 10 },
+          { date: '2024-01-05', visitors: 15 },
+          { date: '2024-01-06', visitors: 11 },
+          { date: '2024-01-07', visitors: 18 }
+        ]);
         setConversationRatioData({ leadsConverted: 4, visitors: 25, conversionRate: 16 });
         setDailyAnalysisData([]);
         setRecentConversationsData([]);
@@ -215,10 +233,10 @@ export default function ExecutiveDashboard() {
 
   return (
     <div className="flex h-screen bg-gray-100">
-      <Sidebar userRole={user?.role || "executive"} userName={user?.name || "Executive"} />
+      <Sidebar userRole={(user?.role as "admin" | "executive" | "sales-executive" | "customer-executive") || "executive"} userName={user?.name || "Executive"} />
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        <DashboardHeader userRole={user?.role || "executive"} userName={user?.name || "Executive"} />
+        <DashboardHeader userRole={(user?.role as "admin" | "executive" | "sales-executive" | "customer-executive") || "executive"} userName={user?.name || "Executive"} />
 
         <div className="flex-1 p-2 sm:p-2.5 overflow-y-auto bg-gradient-to-br from-gray-50 to-gray-100">
           {/* Page Header */}
@@ -291,9 +309,14 @@ export default function ExecutiveDashboard() {
               {/* Charts - Second Row */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2 sm:mb-3">
                 <div className="group h-full">
-                  {dailyVisitorsData && (
-                    <DailyVisitorsChart
-                      data={dailyVisitorsData}
+                  {enhancedDailyVisitorsData && enhancedDailyVisitorsData.length > 0 && (
+                    <EnhancedDailyVisitorsChart
+                      data={enhancedDailyVisitorsData}
+                      title="My Visitors"
+                      subtitle="Last 7 days trend"
+                      height={300}
+                      color="blue"
+                      showStats={true}
                     />
                   )}
                 </div>
@@ -313,7 +336,26 @@ export default function ExecutiveDashboard() {
                   <DailyAnalysisTable data={dailyAnalysisData} />
                 </div>
                 <div className="group">
-                  <RecentConversations conversations={recentConversationsData} />
+                  <RecentConversations conversations={recentConversationsData.map(conv => ({
+                    visitor: {
+                      _id: conv.id,
+                      name: typeof conv.visitor === 'string' ? conv.visitor : (conv.visitor as any)?.name || 'Unknown',
+                      email: (conv.visitor as any)?.email || '',
+                      phone: (conv.visitor as any)?.phone,
+                      organization: (conv.visitor as any)?.organization,
+                      service: (conv.visitor as any)?.service,
+                      isConverted: (conv.visitor as any)?.isConverted,
+                      createdAt: new Date(),
+                      lastInteractionAt: new Date(conv.timestamp)
+                    },
+                    messages: conv.messages?.map(msg => ({
+                      content: msg.message,
+                      timestamp: new Date(msg.timestamp),
+                      sender: msg.sender
+                    })) || [],
+                    messageCount: conv.messages?.length || 0,
+                    lastMessageAt: new Date(conv.timestamp)
+                  }))} />
                 </div>
               </div>
             </>

@@ -157,18 +157,25 @@ export default function ItemsTable({ items, errors, onChange, mode }: ItemsTable
                     />
                   </td>
                   <td className="py-3 px-4">
-                    <textarea
-                      value={item.testParameters || ''}
-                      onChange={(e) => updateItem(index, 'testParameters', e.target.value)}
-                      disabled={isReadOnly}
-                      rows={3}
-                      className="w-full px-3 py-2.5 rounded-lg border-2 border-gray-300 bg-white text-gray-900 font-medium focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all resize-none"
-                      style={{
-                        backgroundColor: 'white',
-                        color: 'rgb(17, 24, 39)'
-                      }}
-                      placeholder="Test parameters (multi-line)"
-                    />
+                    <div className="space-y-1">
+                      <textarea
+                        value={item.testParameters || ''}
+                        onChange={(e) => updateItem(index, 'testParameters', e.target.value)}
+                        disabled={isReadOnly}
+                        rows={3}
+                        className="w-full px-3 py-2.5 rounded-lg border-2 border-gray-300 bg-white text-gray-900 font-medium focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all resize-none"
+                        style={{
+                          backgroundColor: 'white',
+                          color: 'rgb(17, 24, 39)'
+                        }}
+                        placeholder="Test parameters (multi-line)"
+                      />
+                      {(item as any).tatDays && (
+                        <div className="text-xs text-gray-500">
+                          TAT: {(item as any).tatDays} days
+                        </div>
+                      )}
+                    </div>
                   </td>
                   <td className="py-3 px-4">
                     <input

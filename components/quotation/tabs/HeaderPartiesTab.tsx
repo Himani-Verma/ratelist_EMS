@@ -43,19 +43,23 @@ export default function HeaderPartiesTab({
               <label className="block text-sm font-bold mb-2 text-gray-800" >
                 Quotation # *
               </label>
-              <input
-                {...register('quotationNo', { required: 'Quotation number is required' })}
-                disabled={isReadOnly}
-                className={`w-full px-4 py-3 rounded-lg border-2 bg-white text-gray-900 font-medium placeholder-gray-400 focus:outline-none focus:ring-2 transition-colors ${
-                  errors.quotationNo 
-                    ? 'border-red-500 focus:border-red-600 focus:ring-red-200' 
-                    : 'border-gray-300 focus:border-blue-500 focus:ring-blue-200'
-                }`}
-                placeholder="Enter quotation number"
-              />
-              {errors.quotationNo && (
-                <p className="mt-1 text-sm text-red-600">{String(errors.quotationNo?.message || "")}</p>
-              )}
+              <div className="relative">
+                <input
+                  {...register('quotationNo', { required: 'Quotation number is required' })}
+                  disabled={true}
+                  className="w-full px-4 py-3 rounded-lg border-2 bg-gray-100 text-gray-900 font-bold placeholder-gray-400 cursor-not-allowed border-gray-300"
+                  placeholder="Auto-generated"
+                  readOnly
+                />
+                <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                  <span className="inline-flex items-center px-3 py-1 rounded-md bg-blue-100 text-blue-700 text-xs font-semibold">
+                    Auto-Generated
+                  </span>
+                </div>
+              </div>
+              <p className="mt-1 text-xs text-gray-500">
+                Quotation number is automatically generated and unique
+              </p>
             </div>
 
             <div>
@@ -84,8 +88,9 @@ export default function HeaderPartiesTab({
               <input
                 {...register('customerId')}
                 disabled={isReadOnly}
+                autoFocus={!isReadOnly}
                 className="w-full px-4 py-3 rounded-lg border-2 bg-white text-gray-900 font-medium placeholder-gray-400 focus:outline-none focus:ring-2 border-gray-300 focus:border-blue-500 focus:ring-blue-500 transition-colors"
-                placeholder="Enter customer ID"
+                placeholder="Enter customer ID (optional)"
               />
             </div>
 

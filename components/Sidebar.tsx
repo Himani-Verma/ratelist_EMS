@@ -2,6 +2,18 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { 
+  LayoutDashboard, 
+  Users, 
+  User, 
+  BarChart3, 
+  MessageSquare, 
+  FileText, 
+  Settings, 
+  LogOut,
+  ClipboardList,
+  TrendingUp
+} from 'lucide-react';
 
 interface SidebarProps {
   userRole: 'admin' | 'executive' | 'sales-executive' | 'customer-executive';
@@ -46,26 +58,42 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
   }, [isMobileMenuOpen]);
 
   const adminLinks = [
-    { href: '/dashboard/admin/overview', label: 'Dashboard', icon: '📊' },
-    { href: '/dashboard/admin/agents', label: 'Agents & Users', icon: '👥' },
-    { href: '/dashboard/admin/visitors', label: 'Visitors', icon: '👤' },
-    { href: '/dashboard/admin/analytics', label: 'Analytics', icon: '📈' },
-    { href: '/dashboard/admin/chats', label: 'Chat History', icon: '💬' },
-    { href: '/dashboard/admin/enquiries', label: 'Enquiries', icon: '📋' },
-    { href: '/dashboard/admin/quotations', label: 'Quotations', icon: '📄' },
-    { href: '/dashboard/admin/settings', label: 'Settings', icon: '⚙️' },
+    { href: '/dashboard/admin/overview', label: 'Dashboard', icon: <LayoutDashboard className="w-5 h-5" /> },
+    { href: '/dashboard/admin/agents', label: 'Agents & Users', icon: <Users className="w-5 h-5" /> },
+    { href: '/dashboard/admin/visitors', label: 'Visitors', icon: <User className="w-5 h-5" /> },
+    { href: '/dashboard/admin/analytics', label: 'Analytics', icon: <BarChart3 className="w-5 h-5" /> },
+    { href: '/dashboard/admin/chats', label: 'Chat History', icon: <MessageSquare className="w-5 h-5" /> },
+    { href: '/dashboard/admin/enquiries', label: 'Enquiries', icon: <ClipboardList className="w-5 h-5" /> },
+    { href: '/dashboard/admin/quotations', label: 'Quotations', icon: <FileText className="w-5 h-5" /> },
+    { href: '/dashboard/admin/rate-lists', label: 'Rate Lists', icon: <TrendingUp className="w-5 h-5" /> },
+    { href: '/dashboard/admin/settings', label: 'Settings', icon: <Settings className="w-5 h-5" /> },
   ];
 
   const executiveLinks = [
-    { href: '/dashboard/executive', label: 'Dashboard', icon: '📊' },
-    { href: '/dashboard/executive/visitors', label: 'Visitors', icon: '👤' },
-    { href: '/dashboard/executive/enquiries', label: 'Enquiries', icon: '📋' },
-    { href: '/dashboard/executive/chats', label: 'Chat History', icon: '💬' },
-    { href: '/dashboard/executive/analytics', label: 'Analytics', icon: '📈' },
-    { href: '/dashboard/executive/profile', label: 'Profile', icon: '👤' },
+    { href: '/dashboard/executive', label: 'Dashboard', icon: <LayoutDashboard className="w-5 h-5" /> },
+    { href: '/dashboard/executive/visitors', label: 'Visitors', icon: <User className="w-5 h-5" /> },
+    { href: '/dashboard/executive/enquiries', label: 'Enquiries', icon: <ClipboardList className="w-5 h-5" /> },
+    { href: '/dashboard/executive/quotations', label: 'Quotations', icon: <FileText className="w-5 h-5" /> },
+    { href: '/dashboard/executive/chats', label: 'Chat History', icon: <MessageSquare className="w-5 h-5" /> },
+    { href: '/dashboard/executive/analytics', label: 'Analytics', icon: <BarChart3 className="w-5 h-5" /> },
+    { href: '/dashboard/executive/profile', label: 'Profile', icon: <User className="w-5 h-5" /> },
   ];
 
-  const links = userRole === 'admin' ? adminLinks : executiveLinks;
+  const customerExecutiveLinks = [
+    { href: '/dashboard/customer-executive', label: 'Dashboard', icon: <LayoutDashboard className="w-5 h-5" /> },
+    { href: '/dashboard/customer-executive/visitors', label: 'Visitors', icon: <User className="w-5 h-5" /> },
+    { href: '/dashboard/customer-executive/enquiries', label: 'Enquiries', icon: <ClipboardList className="w-5 h-5" /> },
+    { href: '/dashboard/customer-executive/quotations', label: 'Quotations', icon: <FileText className="w-5 h-5" /> },
+    { href: '/dashboard/customer-executive/chats', label: 'Chat History', icon: <MessageSquare className="w-5 h-5" /> },
+    { href: '/dashboard/customer-executive/analytics', label: 'Analytics', icon: <BarChart3 className="w-5 h-5" /> },
+    { href: '/dashboard/customer-executive/profile', label: 'Profile', icon: <User className="w-5 h-5" /> },
+  ];
+
+  const links = userRole === 'admin' 
+    ? adminLinks 
+    : userRole === 'customer-executive' 
+      ? customerExecutiveLinks 
+      : executiveLinks;
 
   // Mobile menu component
   const MobileMenu = () => (
@@ -73,7 +101,7 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
       {/* Mobile menu button */}
       <button
         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        className="fixed top-3 left-3 z-50 p-2.5 rounded-lg bg-gradient-to-r from-blue-900 to-blue-800 text-white md:hidden mobile-menu-button shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
+        className="fixed top-3 left-3 z-50 p-2.5 rounded-lg bg-[#022a7a] text-white md:hidden mobile-menu-button shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 hover:bg-[#033ba8]"
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           {isMobileMenuOpen ? (
@@ -94,7 +122,7 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
 
       {/* Mobile sidebar */}
       <div
-        className={`fixed inset-y-0 left-0 z-40 w-64 sm:w-72 bg-[#2d4891] dark:bg-gray-900 transform transition-transform duration-300 ease-in-out md:hidden mobile-sidebar shadow-large ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 sm:w-72 bg-[#022a7a] dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transform transition-transform duration-300 ease-in-out md:hidden mobile-sidebar shadow-large ${
           isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         style={{ maxHeight: '100vh', overflow: 'hidden' }}
@@ -109,7 +137,7 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
             </div>
             <button
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-center w-8 h-8 bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-200 text-white hover:scale-105"
+              className="flex items-center justify-center w-8 h-8 bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-200 text-white hover:scale-105 hover:shadow-lg"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -129,9 +157,9 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
                 localStorage.removeItem('ems_user');
                 window.location.href = '/login';
               }}
-              className="w-full flex items-center px-4 py-3 text-white hover:bg-red-500/20 hover:text-red-200 rounded-lg transition-all duration-200 group"
+              className="w-full flex items-center px-4 py-3 text-white hover:bg-red-500/20 hover:text-red-200 rounded-lg transition-all duration-200 group hover:scale-105 hover:shadow-lg"
             >
-              <span className="text-lg group-hover:scale-110 transition-transform duration-200 mr-3">🚪</span>
+                  <LogOut className="w-5 h-5 group-hover:scale-110 transition-transform duration-200 mr-3" />
               <span className="font-medium text-sm group-hover:text-red-200 transition-colors duration-200">
                 Logout
               </span>
@@ -145,7 +173,7 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
   // Desktop sidebar component
   const DesktopSidebar = () => (
     <div
-      className={`hidden md:flex flex-col h-screen bg-[#2d4891] dark:bg-gray-900 text-white transition-all duration-300 ease-in-out shadow-large border-r border-white/10
+      className={`hidden md:flex flex-col h-screen bg-[#022a7a] dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 text-white transition-all duration-300 ease-in-out shadow-large border-r border-[#022a7a]/30
                 ${isCollapsed ? 'w-20' : 'w-64'}`}
     >
       {/* Header with minimize button */}
@@ -157,7 +185,7 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
             </span>
             <button
               onClick={() => setIsCollapsed(!isCollapsed)}
-              className="flex items-center justify-center w-8 h-8 bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-200 text-white hover:scale-105"
+              className="flex items-center justify-center w-8 h-8 bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-200 text-white hover:scale-105 hover:shadow-lg"
               title="Collapse sidebar"
             >
               <svg 
@@ -173,7 +201,7 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
         ) : (
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="flex items-center justify-center w-8 h-8 bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-200 text-white hover:scale-105"
+            className="flex items-center justify-center w-8 h-8 bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-200 text-white hover:scale-105 hover:shadow-lg"
             title="Expand sidebar"
           >
             <svg 
@@ -201,16 +229,16 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
             localStorage.removeItem('ems_user');
             window.location.href = '/login';
           }}
-          className={`w-full text-white hover:bg-red-500/20 hover:text-red-200 rounded-lg transition-all duration-200 group ${
+          className={`w-full text-white hover:bg-red-500/20 hover:text-red-200 rounded-lg transition-all duration-200 group hover:scale-105 hover:shadow-lg ${
             isCollapsed 
               ? 'flex justify-center px-2 py-3' 
               : 'flex items-center px-4 py-3'
           }`}
           title={isCollapsed ? 'Logout' : ''}
         >
-          <span className={`text-lg group-hover:scale-110 transition-transform duration-200 ${
+          <LogOut className={`w-5 h-5 group-hover:scale-110 transition-transform duration-200 ${
             isCollapsed ? '' : 'mr-3'
-          }`}>🚪</span>
+          }`} />
           {!isCollapsed && (
             <span className="font-medium text-sm group-hover:text-red-200 transition-colors duration-200">
               Logout
@@ -229,13 +257,13 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
         {!isCollapsed ? (
           <>
             <div className="flex items-center justify-center mb-4">
-              <Image
-                src="/envirocare-logo.png"
-                alt="Envirocare Labs"
-                width={isMobile ? 120 : 100}
-                height={isMobile ? 30 : 25}
-                className="drop-shadow-sm"
-              />
+               <Image
+                 src="/envirocare-logo.png"
+                 alt="Envirocare Labs"
+                 width={isMobile ? 160 : 140}
+                 height={isMobile ? 40 : 35}
+                 className="drop-shadow-sm"
+               />
             </div>
             {userName && (
               <div className="text-center">
@@ -246,13 +274,13 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
           </>
         ) : (
           <div className="flex justify-center mb-4">
-            <Image
-              src="/envirocare-logo.png"
-              alt="Envirocare Labs"
-              width={32}
-              height={32}
-              className="drop-shadow-sm rounded-full"
-            />
+             <Image
+               src="/envirocare-logo.png"
+               alt="Envirocare Labs"
+               width={48}
+               height={48}
+               className="drop-shadow-sm rounded-full"
+             />
           </div>
         )}
       </div>
@@ -272,13 +300,13 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
                       : 'px-4 py-3'
                   } ${
                     isActive 
-                      ? 'bg-white/20 text-white shadow-lg backdrop-blur-sm border border-white/20' 
-                      : 'hover:bg-[#1f336e] text-white/80 hover:text-white hover:shadow-md'
+                      ? 'bg-white/20 text-white shadow-lg backdrop-blur-sm border border-white/20 hover:bg-white/25' 
+                      : 'hover:bg-[#033ba8]/50 text-white/80 hover:text-white hover:shadow-md hover:scale-105'
                   }`}
                   onClick={() => isMobile && setIsMobileMenuOpen(false)}
                   title={isCollapsed ? link.label : ''}
                 >
-                  <span className={`text-lg transition-transform duration-200 group-hover:scale-110 ${
+                  <span className={`transition-transform duration-200 group-hover:scale-110 ${
                     isActive ? 'text-white' : 'text-white/80'
                   } ${isCollapsed ? '' : 'mr-3'}`}>
                     {link.icon}

@@ -19,6 +19,7 @@ import { useRealtime, useRealtimeListener } from '@/hooks/useRealtime';
 // Admin components
 import StatCard from '@/components/admin/StatCard';
 import VisitorTrendsChart from '@/components/admin/VisitorTrendsChart';
+import EnhancedDailyVisitorsChart from '@/components/EnhancedDailyVisitorsChart';
 import DonutGauge from '@/components/admin/DonutGauge';
 import RecentList from '@/components/admin/RecentList';
 
@@ -271,21 +272,17 @@ export default function AdminDashboard() {
               <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
                 {/* Daily Visitors Chart */}
                 <div className="xl:col-span-2 flex">
-                  <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 w-full flex flex-col" style={{ minHeight: '480px' }}>
-                    <div className="flex items-center justify-between mb-6">
-                      <div>
-                        <h3 className="text-lg font-bold text-gray-900 dark:text-white">Daily Visitors</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">Last 7 days trend</p>
-                      </div>
-                      <div className="flex items-center space-x-2 bg-blue-50 dark:bg-blue-900/30 px-3 py-1.5 rounded-lg">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                        <span className="text-xs font-medium text-blue-700 dark:text-blue-300">Live Data</span>
-                      </div>
-                    </div>
-                    <div className="flex-1 flex items-center">
-                      <VisitorTrendsChart data={dailyData} height={340} />
-                    </div>
-                  </div>
+                  <EnhancedDailyVisitorsChart
+                    data={dailyData.map(item => ({
+                      date: item.date,
+                      visitors: item.visitors
+                    }))}
+                    title="Daily Visitors"
+                    subtitle="Last 7 days trend"
+                    height={480}
+                    color="blue"
+                    showStats={true}
+                  />
                 </div>
                 
                 {/* Conversion Rate Gauge */}

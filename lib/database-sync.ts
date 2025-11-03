@@ -8,11 +8,16 @@ import Enquiry from './models/Enquiry';
 import ChatMessage from './models/ChatMessage';
 
 // Database configuration
+// All databases now use environment variables for security
 export const DATABASE_CONFIG = {
   // Primary database (where app should connect)
-  PRIMARY: process.env.MONGODB_URI || 'mongodb+srv://himani:ems@ems.z3zxn2h.mongodb.net/ems?retryWrites=true&w=majority&appName=EMS',
-  // Backup database (where scripts might connect)
-  BACKUP: 'mongodb+srv://himani:ems@ems.z3zxn2h.mongodb.net/?retryWrites=true&w=majority&appName=EMS'
+  PRIMARY: process.env.MONGODB_URI || (() => {
+    throw new Error('MONGODB_URI environment variable is required');
+  })(),
+  // Backup database (same as primary, but can be overridden)
+  BACKUP: process.env.MONGODB_URI || (() => {
+    throw new Error('MONGODB_URI environment variable is required');
+  })()
 };
 
 export interface SyncResult {

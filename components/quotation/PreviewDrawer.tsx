@@ -1,8 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { X, Download, Printer, FileText, Building, User, MapPin, Phone, Mail, CreditCard } from 'lucide-react'
 import { QuotationDraft } from '@/lib/types/quotation'
+import jsPDF from 'jspdf'
+import html2canvas from 'html2canvas'
+import * as XLSX from 'xlsx'
 
 interface PreviewDrawerProps {
   isOpen: boolean
@@ -12,6 +15,7 @@ interface PreviewDrawerProps {
 
 export default function PreviewDrawer({ isOpen, quotation, onClose }: PreviewDrawerProps) {
   const [isPrinting, setIsPrinting] = useState(false)
+  const printRef = useRef<HTMLDivElement>(null)
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -35,14 +39,107 @@ export default function PreviewDrawer({ isOpen, quotation, onClose }: PreviewDra
     setTimeout(() => setIsPrinting(false), 1000)
   }
 
-  const handleExportPDF = () => {
-    // TODO: Implement PDF export
-    console.log('Exporting to PDF...')
+  const handleExportPDF = async () => {
+    if (!printRef.current) return
+
+    try {
+      // Create a temporary container for PDF generation
+      const tempContainer = document.createElement('div')
+      tempContainer.style.position = 'absolute'
+      tempContainer.style.left = '-9999px'
+      tempContainer.style.top = '-9999px'
+      tempContainer.style.width = '210mm'
+      tempContainer.style.backgroundColor = 'white'
+      tempContainer.style.padding = '20mm'
+      tempContainer.innerHTML = printRef.current.innerHTML
+      document.body.appendChild(tempContainer)
+
+      // Generate canvas from the content
+      const canvas = await html2canvas(tempContainer, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff'
+      })
+
+      // Remove temporary container
+      document.body.removeChild(tempContainer)
+
+      // Create PDF
+      const imgData = canvas.toDataURL('image/png')
+      const pdf = new jsPDF('p', 'mm', 'a4')
+      
+      // Calculate dimensions
+      const imgWidth = 210
+      const pageHeight = 295
+      const imgHeight = (canvas.height * imgWidth) / canvas.width
+      let heightLeft = imgHeight
+
+      let position = 0
+
+      // Add first page
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
+      heightLeft -= pageHeight
+
+      // Add additional pages if needed
+      while (heightLeft >= 0) {
+        position = heightLeft - imgHeight
+        pdf.addPage()
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
+        heightLeft -= pageHeight
+      }
+
+      // Download the PDF
+      pdf.save(`quotation-${quotation?.quotationNo || 'export'}.pdf`)
+    } catch (error) {
+      console.error('Error generating PDF:', error)
+      alert('Error generating PDF. Please try again.')
+    }
   }
 
   const handleExportExcel = () => {
-    // TODO: Implement Excel export
-    console.log('Exporting to Excel...')
+    if (!quotation) return
+
+    try {
+      // Create workbook
+      const workbook = XLSX.utils.book_new()
+
+      // Create quotation summary sheet
+      const summaryData = [
+        ['QUOTATION SUMMARY'],
+        ['Quotation No:', quotation.quotationNo],
+        ['Date:', formatDate(quotation.date)],
+        ['Customer:', quotation.billTo.name],
+        ['Address:', quotation.billTo.address1],
+        ['', quotation.billTo.address2],
+        ['', quotation.billTo.city],
+        ['', `${quotation.billTo.state} ${quotation.billTo.pin}`]
+      ]
+
+      const summarySheet = XLSX.utils.aoa_to_sheet(summaryData)
+      XLSX.utils.book_append_sheet(workbook, summarySheet, 'Summary')
+
+      // Create items sheet
+      const itemsData = [
+        ['Item', 'Description', 'Quantity', 'Unit Price', 'Total'],
+        ...quotation.items.map(item => [
+          item.name,
+          item.description || '',
+          item.quantity,
+          item.unitPrice,
+          item.total
+        ])
+      ]
+
+      const itemsSheet = XLSX.utils.aoa_to_sheet(itemsData)
+      XLSX.utils.book_append_sheet(workbook, itemsSheet, 'Items')
+
+      // Save the file
+      XLSX.writeFile(workbook, `quotation-${quotation.quotationNo}.xlsx`)
+    } catch (error) {
+      console.error('Error generating Excel:', error)
+      alert('Error generating Excel file. Please try again.')
+    }
   }
 
   if (!isOpen || !quotation) return null
@@ -122,6 +219,7 @@ export default function PreviewDrawer({ isOpen, quotation, onClose }: PreviewDra
           {/* Content */}
           <div className="p-6 max-h-[70vh] overflow-y-auto">
             <div 
+              ref={printRef}
               className="bg-white rounded-lg shadow-lg p-8 max-w-4xl mx-auto"
               style={{ minHeight: '800px' }}
             >

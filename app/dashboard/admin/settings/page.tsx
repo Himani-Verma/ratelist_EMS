@@ -249,6 +249,99 @@ export default function SettingsPage() {
                 </div>
               </div>
 
+              {/* Data Management */}
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <h2 className="text-xl font-semibold text-gray-900 mb-6">Data Management</h2>
+                
+                <div className="space-y-4">
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <h3 className="text-sm font-semibold text-blue-900 mb-2">Add Sample Visitors</h3>
+                    <p className="text-sm text-blue-700 mb-4">
+                      Add 2 sample visitors from yesterday to populate your Daily Visitors graph with real data.
+                    </p>
+                    <button
+                      onClick={async () => {
+                        const confirmed = confirm('Add 2 sample visitors from yesterday to MongoDB?');
+                        if (!confirmed) return;
+                        
+                        try {
+                          const yesterday = new Date();
+                          yesterday.setDate(yesterday.getDate() - 1);
+                          yesterday.setHours(10, 30, 0, 0);
+                          
+                          const yesterday2 = new Date();
+                          yesterday2.setDate(yesterday2.getDate() - 1);
+                          yesterday2.setHours(15, 45, 0, 0);
+                          
+                          const visitors = [
+                            {
+                              name: 'Priya Mehta',
+                              email: 'priya.mehta@techcorp.com',
+                              phone: '+91 98765 12345',
+                              organization: 'TechCorp Industries',
+                              region: 'Mumbai',
+                              service: 'Water Quality Testing',
+                              subservice: 'Industrial Water Analysis',
+                              enquiryDetails: 'Need comprehensive water quality testing for manufacturing facility.',
+                              source: 'chatbot',
+                              status: 'enquiry_required',
+                              agentName: 'Sanjana Pawar',
+                              amount: 15000,
+                              isConverted: false,
+                              createdAt: yesterday.toISOString()
+                            },
+                            {
+                              name: 'Amit Sharma',
+                              email: 'amit.sharma@greenenergy.in',
+                              phone: '+91 98765 67890',
+                              organization: 'Green Energy Solutions',
+                              region: 'Pune',
+                              service: 'Air Quality Monitoring',
+                              subservice: 'Ambient Air Quality',
+                              enquiryDetails: 'Require air quality monitoring for solar plant site.',
+                              source: 'website',
+                              status: 'contact_initiated',
+                              agentName: 'Sanjana Pawar',
+                              salesExecutiveName: 'Shreyas',
+                              amount: 25000,
+                              isConverted: false,
+                              createdAt: yesterday2.toISOString()
+                            }
+                          ];
+                          
+                          const results = await Promise.all(
+                            visitors.map(v => 
+                              fetch('/api/visitors', {
+                                method: 'POST',
+                                headers: {
+                                  'Content-Type': 'application/json',
+                                  'Authorization': `Bearer ${token}`
+                                },
+                                body: JSON.stringify(v)
+                              })
+                            )
+                          );
+                          
+                          const allSuccess = results.every(r => r.ok);
+                          
+                          if (allSuccess) {
+                            alert('✅ Successfully added 2 visitors from yesterday!\n\nYour Daily Visitors graph will now show data.\nRedirecting to dashboard...');
+                            window.location.href = '/dashboard/admin/overview';
+                          } else {
+                            alert('⚠️ Some visitors may not have been added. Check console for details.');
+                          }
+                        } catch (error) {
+                          alert('❌ Error adding visitors: ' + error.message);
+                        }
+                      }}
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                    >
+                      Add Sample Visitors
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               {/* Database Status */}
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                 <h2 className="text-xl font-semibold text-gray-900 mb-6">Database Status</h2>

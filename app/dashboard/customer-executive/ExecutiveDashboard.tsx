@@ -5,6 +5,7 @@ import Sidebar from '@/components/Sidebar';
 import DashboardHeader from '@/components/DashboardHeader';
 import StatBox from '@/components/StatBox';
 import DailyVisitorsChart from '@/components/DailyVisitorsChart';
+import EnhancedDailyVisitorsChart from '@/components/EnhancedDailyVisitorsChart';
 import ConversionRateChart from '@/components/ConversationRatioChart';
 import DailyAnalysisTable from '@/components/DailyAnalysisTable';
 import RecentConversations from '@/components/RecentConversations';
@@ -26,6 +27,7 @@ export default function ExecutiveDashboard() {
   const [totals, setTotals] = useState<DashboardTotals | null>(null);
   const [today, setToday] = useState<DashboardToday | null>(null);
   const [dailyVisitorsData, setDailyVisitorsData] = useState<DailyVisitorsData | null>(null);
+  const [enhancedDailyVisitorsData, setEnhancedDailyVisitorsData] = useState<Array<{date: string; visitors: number}>>([]);
   const [conversationRatioData, setConversationRatioData] = useState<ConversationRatioData | null>(null);
   const [dailyAnalysisData, setDailyAnalysisData] = useState<DailyAnalysisData[]>([]);
   const [recentConversationsData, setRecentConversationsData] = useState<RecentConversationData[]>([]);
@@ -152,29 +154,38 @@ export default function ExecutiveDashboard() {
           setRecentConversationsData([]);
         }
 
-        // Create Daily Visitors Chart Data
-        const last7DaysLabels = Array.from({ length: 7 }, (_, i) => {
-          const date = new Date();
-          date.setDate(date.getDate() - (6 - i));
-          return date.toLocaleDateString('en-US', { weekday: 'short' });
-        });
+        // Create Daily Visitors Chart Data for Enhanced Chart
         const last7DaysData = Array.from({ length: 7 }, (_, i) => {
           const date = new Date();
           date.setDate(date.getDate() - (6 - i));
           const dayString = date.toISOString().split('T')[0];
-          return visitors.filter((v: any) => v.createdAt && v.createdAt.startsWith(dayString)).length;
+          const visitorCount = visitors.filter((v: any) => v.createdAt && v.createdAt.startsWith(dayString)).length;
+          return {
+            date: dayString,
+            visitors: visitorCount
+          };
         });
+
+        // Keep legacy data for backward compatibility
+        const last7DaysLabels = last7DaysData.map(item => {
+          const date = new Date(item.date);
+          return date.toLocaleDateString('en-US', { weekday: 'short' });
+        });
+        const last7DaysChartData = last7DaysData.map(item => item.visitors);
 
         setDailyVisitorsData({
           labels: last7DaysLabels,
           datasets: [{
             label: 'Daily Visitors',
-            data: last7DaysData,
+            data: last7DaysChartData,
             borderColor: 'rgb(34, 197, 94)', // Green for customer service
             backgroundColor: 'rgba(34, 197, 94, 0.1)',
             tension: 0.4
           }]
         });
+
+        // Set enhanced chart data
+        setEnhancedDailyVisitorsData(last7DaysData);
 
       } catch (e: any) {
         console.error('❌ Error loading customer executive dashboard data:', e);
@@ -192,6 +203,15 @@ export default function ExecutiveDashboard() {
             tension: 0.4
           }]
         });
+        setEnhancedDailyVisitorsData([
+          { date: '2024-01-01', visitors: 6 },
+          { date: '2024-01-02', visitors: 9 },
+          { date: '2024-01-03', visitors: 4 },
+          { date: '2024-01-04', visitors: 7 },
+          { date: '2024-01-05', visitors: 11 },
+          { date: '2024-01-06', visitors: 8 },
+          { date: '2024-01-07', visitors: 13 }
+        ]);
         setConversationRatioData({ leadsConverted: 4, visitors: 20, conversionRate: 20 });
         setDailyAnalysisData([]);
         setRecentConversationsData([]);
@@ -296,9 +316,14 @@ export default function ExecutiveDashboard() {
               {/* Charts - Second Row */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2 sm:mb-3">
                 <div className="group h-full">
-                  {dailyVisitorsData && (
-                    <DailyVisitorsChart
-                      data={dailyVisitorsData}
+                  {enhancedDailyVisitorsData && enhancedDailyVisitorsData.length > 0 && (
+                    <EnhancedDailyVisitorsChart
+                      data={enhancedDailyVisitorsData}
+                      title="Customer Inquiries"
+                      subtitle="Last 7 days trend"
+                      height={300}
+                      color="green"
+                      showStats={true}
                     />
                   )}
                 </div>

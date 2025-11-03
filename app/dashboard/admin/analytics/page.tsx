@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import DashboardHeader from '@/components/DashboardHeader';
+import EnhancedDailyVisitorsChart from '@/components/EnhancedDailyVisitorsChart';
 import { Line, Doughnut, Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -437,42 +438,25 @@ export default function AdminAnalyticsPage() {
 
           {/* Charts Row 1 */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            {/* Visitor Trends */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900">Visitor Trends</h3>
-                <div className="flex items-center space-x-2 text-sm text-gray-500">
-                  <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                  <span>Daily Visitors</span>
+            {/* Visitor Trends - Enhanced Chart */}
+            <div className="h-full">
+              {analyticsData.dailyVisitors && analyticsData.dailyVisitors.labels ? (
+                <EnhancedDailyVisitorsChart
+                  data={analyticsData.dailyVisitors.labels.map((label, index) => ({
+                    date: new Date(Date.now() - (analyticsData.dailyVisitors.labels.length - 1 - index) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    visitors: analyticsData.dailyVisitors.data[index] || 0
+                  }))}
+                  title="Visitor Trends"
+                  subtitle="Daily visitor analytics"
+                  height={320}
+                  color="blue"
+                  showStats={true}
+                />
+              ) : (
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 h-80 flex items-center justify-center">
+                  <div className="text-gray-400">Loading chart...</div>
                 </div>
-              </div>
-              <div className="h-64">
-                {analyticsData.dailyVisitors.data.length > 0 ? (
-                  <Line 
-                    data={{
-                      labels: analyticsData.dailyVisitors.labels,
-                      datasets: [{
-                        label: 'Visitors',
-                        data: analyticsData.dailyVisitors.data,
-                        borderColor: 'rgb(59, 130, 246)',
-                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                        fill: true,
-                        tension: 0.4,
-                        pointBackgroundColor: 'rgb(59, 130, 246)',
-                        pointBorderColor: '#fff',
-                        pointBorderWidth: 2,
-                        pointRadius: 4,
-                        pointHoverRadius: 6
-                      }]
-                    }} 
-                    options={chartOptions} 
-                  />
-                ) : (
-                  <div className="flex items-center justify-center h-full text-gray-400">
-                    No data available
-                  </div>
-                )}
-              </div>
+              )}
             </div>
 
             {/* Conversion Trend */}

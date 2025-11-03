@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { X, Save, Eye, ChevronRight, ChevronLeft, Download, FileText } from 'lucide-react'
 import { QuotationDraft, FormStep, ValidationErrors } from '@/lib/types/quotation'
-import { computeRowTotal, computeSubtotal, computeTaxes, formatINR, amountToWordsIndian, generateId } from '@/lib/quotation-calculations'
+import { computeRowTotal, computeSubtotal, computeTaxes, formatINR, amountToWordsIndian, generateId, generateQuotationNo } from '@/lib/quotation-calculations'
 import HeaderPartiesTab from './tabs/HeaderPartiesTab'
 import ItemsTab from './tabs/ItemsTab'
 import TaxesSummaryTab from './tabs/TaxesSummaryTab'
@@ -18,6 +18,7 @@ interface QuotationFormModalProps {
   isOpen: boolean
   mode: 'create' | 'edit' | 'view'
   quotationId?: string
+  quotationData?: QuotationDraft // Add this to pass existing quotation data
   onSave: (quotation: QuotationDraft) => void
   onClose: () => void
   onPreview: (quotation: QuotationDraft) => void
@@ -166,6 +167,7 @@ export default function QuotationFormModal({
   isOpen,
   mode,
   quotationId,
+  quotationData,
   onSave,
   onClose,
   onPreview
@@ -183,6 +185,18 @@ export default function QuotationFormModal({
 
   const { watch, setValue, formState: { errors, isValid } } = form
   const watchedValues = watch()
+
+  // Add Escape key to close modal
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) {
+        onClose()
+      }
+    }
+    
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [isOpen, onClose])
 
   // Auto-calculate totals when items or charges change
   useEffect(() => {
@@ -224,10 +238,30 @@ export default function QuotationFormModal({
   useEffect(() => {
     if (isOpen) {
       setCurrentStep('header')
-      form.reset(initialQuotation)
+      
+      // Generate unique quotation number for new quotations
+      if (mode === 'create') {
+        const newQuotationData = {
+          ...initialQuotation,
+          quotationNo: generateQuotationNo()
+        }
+        form.reset(newQuotationData)
+      } else if (mode === 'edit' || mode === 'view') {
+        // For edit/view mode, use the quotation data passed from parent
+        if (quotationData) {
+          console.log('📄 Loading quotation for editing:', quotationData.quotationNo)
+          form.reset(quotationData)
+        } else {
+          console.log('⚠️ No quotation data provided, using default')
+          form.reset({ ...initialQuotation, quotationNo: generateQuotationNo() })
+        }
+      } else {
+        form.reset({ ...initialQuotation, quotationNo: generateQuotationNo() })
+      }
+      
       setShowPreview(false)
     }
-  }, [isOpen, form])
+  }, [isOpen, form, mode, quotationId, quotationData])
 
   const handleSave = () => {
     if (isValid) {
@@ -271,8 +305,19 @@ export default function QuotationFormModal({
       })
 
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || `HTTP error! status: ${response.status}`)
+        // Try to parse error as JSON, but handle non-JSON errors
+        let errorData
+        const contentType = response.headers.get('content-type')
+        
+        if (contentType && contentType.includes('application/json')) {
+          errorData = await response.json()
+          throw new Error(errorData.error || `HTTP error! status: ${response.status}`)
+        } else {
+          // Server returned HTML or other non-JSON content
+          const text = await response.text()
+          console.error('Server returned non-JSON response:', text.substring(0, 200))
+          throw new Error(`Server error (${response.status}). Please check your server logs.`)
+        }
       }
 
       // Handle file download
@@ -383,102 +428,100 @@ export default function QuotationFormModal({
           onClick={onClose}
         />
         
-        <div className="relative w-full max-w-6xl max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
+        <div className="relative w-full max-w-5xl max-h-[85vh] bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
           {/* Header */}
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-5 border-b border-gray-200">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-3 border-b border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-white">
+                <h2 className="text-lg font-bold text-white">
                   {mode === 'create' ? '📝 Generate New Quotation' : 
                    mode === 'edit' ? '✏️ Edit Quotation' : '👁️ View Quotation'}
                 </h2>
-                <p className="text-blue-100 text-sm mt-1">
+                <p className="text-blue-100 text-xs mt-0.5">
                   {formSteps.find(step => step.key === currentStep)?.description}
                 </p>
               </div>
               <button
                 onClick={onClose}
-                className="p-2 rounded-lg hover:bg-white/20 transition-all text-white hover:scale-110"
+                className="p-1.5 rounded-lg hover:bg-white/20 transition-all text-white"
                 title="Close"
               >
-                <X className="w-6 h-6" />
+                <X className="w-5 h-5" />
               </button>
             </div>
           </div>
 
           {/* Step Navigation */}
-          <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 overflow-x-auto pb-2">
-                {formSteps.map((step, index) => {
-                  const isActive = step.key === currentStep
-                  const isCompleted = formSteps.findIndex(s => s.key === currentStep) > index
-                  
-                  return (
-                    <div key={step.key} className="flex items-center">
-                      <button
-                        onClick={() => setCurrentStep(step.key)}
-                        className={`flex items-center space-x-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
-                          isActive 
-                            ? 'bg-blue-600 text-white shadow-lg scale-105' 
-                            : isCompleted 
-                              ? 'bg-green-100 text-green-700 hover:bg-green-200' 
-                              : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-300'
-                        }`}
-                      >
-                        <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                          isActive 
-                            ? 'bg-white text-blue-600' 
-                            : isCompleted 
-                              ? 'bg-green-600 text-white' 
-                              : 'bg-gray-200 text-gray-600'
-                        }`}>
-                          {isCompleted ? '✓' : index + 1}
-                        </span>
-                        <span className="hidden sm:inline">{step.label}</span>
-                      </button>
-                      {index < formSteps.length - 1 && (
-                        <ChevronRight className="w-5 h-5 mx-1 text-gray-400" />
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
+          <div className="bg-gray-50 px-4 py-2.5 border-b border-gray-200">
+            <div className="flex items-center space-x-1.5 overflow-x-auto">
+              {formSteps.map((step, index) => {
+                const isActive = step.key === currentStep
+                const isCompleted = formSteps.findIndex(s => s.key === currentStep) > index
+                
+                return (
+                  <div key={step.key} className="flex items-center">
+                    <button
+                      onClick={() => setCurrentStep(step.key)}
+                      className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                        isActive 
+                          ? 'bg-blue-600 text-white shadow-md' 
+                          : isCompleted 
+                            ? 'bg-green-100 text-green-700 hover:bg-green-200' 
+                            : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-300'
+                      }`}
+                    >
+                      <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${
+                        isActive 
+                          ? 'bg-white text-blue-600' 
+                          : isCompleted 
+                            ? 'bg-green-600 text-white' 
+                            : 'bg-gray-200 text-gray-600'
+                      }`}>
+                        {isCompleted ? '✓' : index + 1}
+                      </span>
+                      <span className="hidden sm:inline">{step.label}</span>
+                    </button>
+                    {index < formSteps.length - 1 && (
+                      <ChevronRight className="w-4 h-4 mx-0.5 text-gray-400" />
+                    )}
+                  </div>
+                )
+              })}
             </div>
           </div>
 
           {/* Content */}
-          <div className="p-6 max-h-[60vh] overflow-y-auto bg-white">
+          <div className="p-4 max-h-[55vh] overflow-y-auto bg-white">
             {renderStepContent()}
           </div>
 
           {/* Footer */}
-          <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex items-center justify-between">
-            <div className="flex items-center gap-3">
+          <div className="bg-gray-50 px-4 py-2.5 border-t border-gray-200 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
               <button
                 onClick={handlePrevious}
                 disabled={currentStep === 'header'}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-lg border-2 border-gray-300 bg-white text-gray-700 font-semibold transition-all hover:bg-gray-100 hover:border-gray-400 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-700 text-xs font-semibold transition-all hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                <ChevronLeft className="w-4 h-4" />
-                <span>Previous</span>
+                <ChevronLeft className="w-3 h-3" />
+                <span>Prev</span>
               </button>
               
               {currentStep !== 'terms' && (
                 <button
                   onClick={handleNext}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg border-2 border-blue-500 bg-white text-blue-600 font-semibold transition-all hover:bg-blue-50"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-blue-500 bg-white text-blue-600 text-xs font-semibold transition-all hover:bg-blue-50"
                 >
                   <span>Next</span>
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-3 h-3" />
                 </button>
               )}
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap">
               <button
                 onClick={onClose}
-                className="px-5 py-2.5 rounded-lg border-2 border-gray-300 bg-white text-gray-700 font-semibold transition-all hover:bg-gray-100"
+                className="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-700 text-xs font-semibold transition-all hover:bg-gray-100"
               >
                 Cancel
               </button>
@@ -487,37 +530,37 @@ export default function QuotationFormModal({
                 <button
                   onClick={handleSave}
                   disabled={!isValid}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-green-600 text-white font-semibold transition-all hover:bg-green-700 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-semibold transition-all hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Save className="w-4 h-4" />
-                  <span>Save Draft</span>
+                  <Save className="w-3 h-3" />
+                  <span>Save</span>
                 </button>
               )}
               
               <button
                 onClick={handlePreview}
                 disabled={!isValid}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-semibold transition-all hover:bg-indigo-700 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold transition-all hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Eye className="w-4 h-4" />
+                <Eye className="w-3 h-3" />
                 <span>Preview</span>
               </button>
               
               <button
                 onClick={handleGenerateDocx}
                 disabled={!isValid || isGenerating}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 text-white font-semibold transition-all hover:bg-blue-700 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold transition-all hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <FileText className="w-4 h-4" />
-                <span>{isGenerating ? 'Generating...' : 'Generate DOCX'}</span>
+                <FileText className="w-3 h-3" />
+                <span>{isGenerating ? 'Generating...' : 'DOCX'}</span>
               </button>
               
               {generatedFile && (
                 <button
                   onClick={handleDownload}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-green-600 text-white font-semibold transition-all hover:bg-green-700 hover:shadow-lg"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-semibold transition-all hover:bg-green-700"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-3 h-3" />
                   <span>Download</span>
                 </button>
               )}

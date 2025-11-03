@@ -45,19 +45,8 @@ export default function ExecutiveEnquiriesPage() {
   const [showEditForm, setShowEditForm] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'chatbot' | 'email' | 'calls' | 'website'>('all');
 
-  // Service and subservice options
-  const serviceOptions = [
-    'Environmental Consulting',
-    'Waste Management',
-    'Air Quality Monitoring',
-    'Water Testing',
-    'Food Testing',
-    'Soil Testing',
-    'Noise Monitoring',
-    'Sustainability Consulting',
-    'Environmental Impact Assessment',
-    'General Inquiry'
-  ];
+  // Service and subservice options - will be loaded from database
+  const [serviceOptions, setServiceOptions] = useState<string[]>([]);
 
   const subserviceOptions = {
     'Environmental Consulting': [
@@ -83,17 +72,28 @@ export default function ExecutiveEnquiriesPage() {
     ],
     'Water Testing': [
       'Drinking Water Testing',
-      'Wastewater Analysis',
-      'Swimming Pool Testing',
-      'Industrial Water Testing',
-      'Groundwater Monitoring'
+      'FSSAI Compliance Water Testing',
+      'Swimming Pool Water Testing',
+      'Others'
     ],
     'Food Testing': [
-      'Microbiological Testing',
-      'Chemical Contaminant Testing',
-      'Nutritional Analysis',
-      'Pesticide Residue Testing',
-      'Food Safety Certification'
+      'Cereals, Pulses, and By-Products',
+      'Milk and Dairy Products',
+      'Fruits and Vegetables',
+      'Meat and Meat Products',
+      'Spices and Condiments',
+      'Beverages',
+      'Confectionery and Bakery Products',
+      'Oils and Fats',
+      'Nutraceuticals and Functional Foods',
+      'Ready-to-Eat and Processed Foods',
+      'Raw Agricultural Commodities',
+      'Organic Products',
+      'Planting Materials',
+      'Potable and Process Water',
+      'Packaging Materials',
+      'Feed and Fodder',
+      'Others'
     ],
     'Soil Testing': [
       'Agricultural Soil Testing',
@@ -277,6 +277,47 @@ export default function ExecutiveEnquiriesPage() {
 
     loadAgents();
     loadEnquiries();
+    
+    // Fetch services from database
+    const fetchServices = async () => {
+      try {
+        const response = await fetch(`${API_BASE}/api/services`);
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.services) {
+            const serviceNames: string[] = [];
+            Object.values(data.services).forEach((category: any) => {
+              if (Array.isArray(category)) {
+                category.forEach((service: any) => {
+                  if (!serviceNames.includes(service.name)) {
+                    serviceNames.push(service.name);
+                  }
+                });
+              }
+            });
+            setServiceOptions([...serviceNames, 'General Inquiry']);
+            console.log('✅ Loaded', serviceNames.length, 'services from database');
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching services:', error);
+        // Keep fallback
+        setServiceOptions([
+          'Environmental Consulting',
+          'Waste Management',
+          'Air Quality Monitoring',
+          'Water Testing',
+          'Food Testing',
+          'Soil Testing',
+          'Noise Monitoring',
+          'Sustainability Consulting',
+          'Environmental Impact Assessment',
+          'General Inquiry'
+        ]);
+      }
+    };
+    
+    fetchServices();
   }, [API_BASE, token]);
 
   // Handle service change to update subservice options

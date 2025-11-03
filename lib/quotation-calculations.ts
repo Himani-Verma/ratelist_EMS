@@ -5,6 +5,17 @@ export const generateId = (): string => {
   return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
 }
 
+// Generate unique quotation number with ECL format
+export const generateQuotationNo = (): string => {
+  const year = new Date().getFullYear()
+  const month = String(new Date().getMonth() + 1).padStart(2, '0')
+  const date = String(new Date().getDate()).padStart(2, '0')
+  const timestamp = Date.now().toString().slice(-6)
+  const random = Math.random().toString(36).substr(2, 4).toUpperCase()
+  
+  return `ECL-${year}${month}${date}-${timestamp}-${random}`
+}
+
 // Compute row total
 export const computeRowTotal = (noOfSamples: number, unitPrice: number): number => {
   return noOfSamples * unitPrice
@@ -127,31 +138,6 @@ export const amountToWordsIndian = (amount: number): string => {
 
 // Validate quotation number format
 export const validateQuotationNo = (quotationNo: string): boolean => {
-  // Example format: Q-2024-0001
-  const pattern = /^Q-\d{4}-\d{4,}$/
+  const pattern = /^ECL-\d{8}-\d{6}-[A-Z0-9]{4}$/
   return pattern.test(quotationNo)
 }
-
-// Generate next quotation number
-export const generateQuotationNo = (lastQuotationNo?: string): string => {
-  const year = new Date().getFullYear()
-  if (!lastQuotationNo) {
-    return `Q-${year}-0001`
-  }
-
-  const match = lastQuotationNo.match(/^Q-(\d{4})-(\d+)$/)
-  if (!match) {
-    return `Q-${year}-0001`
-  }
-
-  const lastYear = parseInt(match[1])
-  const lastNumber = parseInt(match[2])
-
-  if (lastYear !== year) {
-    return `Q-${year}-0001`
-  }
-
-  const nextNumber = (lastNumber + 1).toString().padStart(4, '0')
-  return `Q-${year}-${nextNumber}`
-}
-

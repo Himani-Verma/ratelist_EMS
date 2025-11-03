@@ -1,6 +1,14 @@
 const mongoose = require('mongoose');
+require('dotenv').config({ path: '.env.local' });
 
-const MONGODB_URI = 'mongodb+srv://himani:ems@ems.z3zxn2h.mongodb.net/?retryWrites=true&w=majority&appName=EMS';
+// Get MongoDB URI from environment variable
+const MONGODB_URI = process.env.MONGODB_URI;
+
+if (!MONGODB_URI) {
+  console.error('❌ MONGODB_URI environment variable is not set!');
+  console.error('📝 Please run: node scripts/setup-env.js');
+  process.exit(1);
+}
 
 // Service Schema
 const serviceSchema = new mongoose.Schema({
@@ -85,14 +93,23 @@ async function initializeServices() {
         description: 'Comprehensive food safety and quality testing services',
         category: 'Food Testing',
         subServices: [
-          'Microbiological Testing',
-          'Chemical Testing',
-          'Nutritional Analysis',
-          'Pesticide Residue Testing',
-          'Heavy Metal Testing',
-          'Allergen Testing',
-          'Shelf Life Studies',
-          'GMO Testing'
+          'Cereals, Pulses, and By-Products',
+          'Milk and Dairy Products',
+          'Fruits and Vegetables',
+          'Meat and Meat Products',
+          'Spices and Condiments',
+          'Beverages',
+          'Confectionery and Bakery Products',
+          'Oils and Fats',
+          'Nutraceuticals and Functional Foods',
+          'Ready-to-Eat and Processed Foods',
+          'Raw Agricultural Commodities',
+          'Organic Products',
+          'Planting Materials',
+          'Potable and Process Water',
+          'Packaging Materials',
+          'Feed and Fodder',
+          'Others'
         ],
         pricing: { basePrice: 500, unit: 'per sample', currency: 'INR' },
         requirements: ['Sample size: 100g minimum', 'Proper packaging required'],
@@ -103,14 +120,10 @@ async function initializeServices() {
         description: 'Complete water quality analysis and testing services',
         category: 'Water Testing',
         subServices: [
-          'Drinking Water Analysis',
-          'Industrial Wastewater Testing',
-          'Groundwater Testing',
-          'Surface Water Testing',
+          'Drinking Water Testing',
+          'FSSAI Compliance Water Testing',
           'Swimming Pool Water Testing',
-          'Packaged Drinking Water Testing',
-          'Effluent Testing',
-          'Seawater Testing'
+          'Others'
         ],
         pricing: { basePrice: 300, unit: 'per sample', currency: 'INR' },
         requirements: ['Sample size: 1 liter minimum', 'Proper collection containers'],

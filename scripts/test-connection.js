@@ -1,6 +1,14 @@
 const mongoose = require('mongoose');
+require('dotenv').config({ path: '.env.local' });
 
-const MONGODB_URI = 'mongodb+srv://himani:ems@ems.z3zxn2h.mongodb.net/?retryWrites=true&w=majority&appName=EMS';
+// Get MongoDB URI from environment variable
+const MONGODB_URI = process.env.MONGODB_URI;
+
+if (!MONGODB_URI) {
+  console.error('❌ MONGODB_URI environment variable is not set!');
+  console.error('📝 Please run: node scripts/setup-env.js');
+  process.exit(1);
+}
 
 async function testConnection() {
   try {

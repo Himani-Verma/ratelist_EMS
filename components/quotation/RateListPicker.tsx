@@ -1,26 +1,52 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { X, Upload, Download, FileText } from 'lucide-react'
 import * as XLSX from 'xlsx'
+
+interface RateList {
+  _id: string
+  category: string
+  testCount?: number
+  lastUpdated: Date
+}
 
 interface RateListPickerProps {
   isOpen: boolean
   onClose: () => void
-  onSelect: (rateListId: string) => void
+  onSelect?: (category: string) => void
   onUpload: (file: File) => void
   onExcelParse: (items: any[]) => void
 }
 
-const mockRateLists = [
-  { id: 'standard', name: 'Standard Rate List', description: 'Basic testing rates for common samples' },
-  { id: 'premium', name: 'Premium Rate List', description: 'Advanced testing rates for specialized samples' },
-  { id: 'custom', name: 'Custom Rate List', description: 'Customized rates for specific clients' }
-]
-
 export default function RateListPicker({ isOpen, onClose, onSelect, onUpload, onExcelParse }: RateListPickerProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isParsing, setIsParsing] = useState(false)
+  const [rateLists, setRateLists] = useState<RateList[]>([])
+  const [loading, setLoading] = useState(false)
+
+  // Fetch rate lists when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      fetchRateLists()
+    }
+  }, [isOpen])
+
+  const fetchRateLists = async () => {
+    try {
+      setLoading(true)
+      const response = await fetch('/api/ratelists')
+      const data = await response.json()
+      
+      if (data.success) {
+        setRateLists(data.rateLists || [])
+      }
+    } catch (error) {
+      console.error('Failed to fetch rate lists:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -114,31 +140,48 @@ export default function RateListPicker({ isOpen, onClose, onSelect, onUpload, on
                 Existing Rate Lists
               </h3>
               <div className="space-y-3">
-                {mockRateLists.map((rateList) => (
-                  <button
-                    key={rateList.id}
-                    onClick={() => onSelect(rateList.id)}
-                    className="w-full p-4 rounded-lg border text-left transition-colors hover:bg-gray-50"
-                    style={{ 
-                      borderColor: 'var(--border)',
-                      backgroundColor: 'var(--surface-1)'
-                    }}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--primary)', color: 'white' }}>
-                        <FileText className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="font-medium" style={{ color: 'var(--text)' }}>
-                          {rateList.name}
+                {loading ? (
+                  <div className="text-center py-8" style={{ color: 'var(--text-muted)' }}>
+                    Loading rate lists...
+                  </div>
+                ) : rateLists.length === 0 ? (
+                  <div className="text-center py-8" style={{ color: 'var(--text-muted)' }}>
+                    No rate lists available
+                  </div>
+                ) : (
+                  rateLists.map((rateList) => (
+                    <button
+                      key={rateList._id}
+                      onClick={() => {
+                        if (onSelect) {
+                          onSelect(rateList.category)
+                        }
+                        onClose()
+                      }}
+                      className="w-full p-4 rounded-lg border text-left transition-colors hover:bg-gray-50"
+                      style={{ 
+                        borderColor: 'var(--border)',
+                        backgroundColor: 'var(--surface-1)'
+                      }}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--primary)', color: 'white' }}>
+                          <FileText className="w-5 h-5" />
                         </div>
-                        <div className="text-sm" style={{ color: 'var(--text-muted)' }}>
-                          {rateList.description}
+                        <div>
+                          <div className="font-medium" style={{ color: 'var(--text)' }}>
+                            {rateList.category}
+                          </div>
+                          {rateList.testCount && (
+                            <div className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                              {rateList.testCount} tests available
+                            </div>
+                          )}
                         </div>
                       </div>
-                    </div>
-                  </button>
-                ))}
+                    </button>
+                  ))
+                )}
               </div>
             </div>
 

@@ -1800,7 +1800,7 @@ export default function AdminVisitorsPage() {
                        {/* Service */}
                        {visibleColumns['Service'] && (
                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
-                         {getServiceDisplayName(visitor.service || 'General Inquiry')}
+                         {visitor.service || 'General Inquiry'}
                        </td>
                        )}
                        

@@ -87,6 +87,7 @@ export interface SavedQuotation {
   status: QuotationStatus
   createdAt: string
   lastModified: string
+  fullData?: QuotationDraft // Store complete quotation data for editing
 }
 
 export interface ValidationErrors {

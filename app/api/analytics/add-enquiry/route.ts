@@ -84,10 +84,23 @@ export async function POST(request: NextRequest) {
         await visitor.save();
         console.log('✅ New visitor created:', visitor._id);
       } else {
-        // Update existing visitor's last interaction
+        // Update existing visitor - IMPORTANT: Update service field if provided
         visitor.lastInteractionAt = new Date();
+        if (service) {
+          visitor.service = service;
+          console.log(`✅ Updated visitor service to: ${service}`);
+        }
+        if (subservice) {
+          visitor.subservice = subservice;
+        }
+        if (organization) {
+          visitor.organization = organization;
+        }
+        if (region) {
+          visitor.location = region;
+        }
         await visitor.save();
-        console.log('✅ Existing visitor updated:', visitor._id);
+        console.log('✅ Existing visitor updated with service:', visitor._id);
       }
 
       // Now create the enquiry record

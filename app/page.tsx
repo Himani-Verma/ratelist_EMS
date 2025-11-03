@@ -950,7 +950,7 @@ export default function Home() {
                       {visibleColumns['Service'] && (
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-foreground">
-                            {getServiceDisplayName(visitor.service) || visitor.service || 'N/A'}
+                            {visitor.service || 'N/A'}
                           </div>
                         </td>
                       )}

@@ -11,9 +11,22 @@ export async function connectMongo() {
   const config = getConfig();
   const uri = config.mongodbUri;
   
-  if (!uri || uri === 'mongodb://localhost:27017/ems') {
-    console.warn('⚠️ MONGODB_URI not configured, using fallback mode');
-    throw new Error('MongoDB connection not available - using fallback mode');
+  // Validate that MongoDB URI is provided
+  if (!uri) {
+    const error = new Error('MONGODB_URI environment variable is not set. Please configure it in .env.local file.');
+    console.error('❌ MongoDB connection failed:', error.message);
+    console.error('📝 To fix this:');
+    console.error('   1. Copy .env.example to .env.local');
+    console.error('   2. Add your MongoDB connection string to MONGODB_URI');
+    console.error('   3. Restart your development server');
+    throw error;
+  }
+  
+  // Additional validation
+  if (!uri.startsWith('mongodb://') && !uri.startsWith('mongodb+srv://')) {
+    const error = new Error('Invalid MONGODB_URI format. Must start with mongodb:// or mongodb+srv://');
+    console.error('❌ MongoDB connection failed:', error.message);
+    throw error;
   }
 
   // Only log on first connection attempt
@@ -37,7 +50,7 @@ export async function connectMongo() {
     connectingPromise = mongoose.connect(uri, dbConfig.options);
     await connectingPromise;
     console.log('✅ MongoDB connected successfully at', new Date().toISOString());
-    console.log('Database:', mongoose.connection.db.databaseName);
+    console.log('Database:', mongoose.connection.db?.databaseName || 'unknown');
     console.log('Host:', mongoose.connection.host);
     console.log('Port:', mongoose.connection.port);
     return mongoose.connection;

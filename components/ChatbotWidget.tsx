@@ -18,13 +18,8 @@ type Step =
 
 const REPL_YES_NO = ['Yes', 'No'];
 
-const MAIN_SERVICES = [
-  'Water Testing',
-  'Food Testing',
-  'Environmental Testing',
-  'Shelf-Life Study',
-  'Others'
-];
+// Main services will be loaded from the database
+const MAIN_SERVICES: string[] = [];
 
 const WATER_TYPES = [
   'Drinking Water Testing',
@@ -45,26 +40,44 @@ const ENV_TYPES = [
   'Others'
 ];
 
+// Food category descriptions
+const FOOD_CATEGORY_DESCRIPTIONS: Record<string, string> = {
+  'Cereals, Pulses, and By-Products': 'Rice, wheat, maize, pulses (lentils, chickpeas), flours, breakfast cereals, noodles.\n\nTests: Nutritional analysis (protein, carbs), pesticide residues, mycotoxins (aflatoxins), heavy metals, microbial contamination (Salmonella, E. coli).',
+  'Milk and Dairy Products': 'Milk, cheese, butter, ghee, yogurt, milk powders.\n\nTests: Fat, protein, lactose, adulterants (urea, melamine), microbial load (coliforms), antibiotic residues.',
+  'Fruits and Vegetables': 'Fresh, processed, canned fruits/vegetables, juices, purees.\n\nTests: Pesticide residues, nutritional content (vitamins, sugars), microbial safety, preservatives (sulfites).',
+  'Meat and Meat Products': 'Poultry, fish, processed meats (sausages), seafood.\n\nTests: Pathogens (Listeria, Salmonella), veterinary drug residues, proximate analysis (fat, protein), spoilage indicators.',
+  'Spices and Condiments': 'Whole/ground spices (turmeric, chili), seasoning blends.\n\nTests: Adulterants (synthetic dyes, starch), volatile oil, pesticide residues, microbial contamination.',
+  'Beverages': 'Tea, coffee, soft drinks, alcoholic beverages, fruit-based drinks.\n\nTests: Caffeine, sugar, artificial sweeteners, microbial safety, chemical contaminants.',
+  'Confectionery and Bakery Products': 'Chocolates, candies, biscuits, cakes, breads.\n\nTests: Sugar, fat types, preservatives, microbial quality (yeast, molds).',
+  'Oils and Fats': 'Edible oils (mustard, soybean), ghee, margarine.\n\nTests: Peroxide value, free fatty acids, adulterants (argemone oil), oxidative stability.',
+  'Nutraceuticals and Functional Foods': 'Dietary supplements, fortified foods, health drinks.\n\nTests: Active ingredient quantification (vitamins, minerals), contaminants, label claim verification.',
+  'Ready-to-Eat and Processed Foods': 'Frozen foods, canned foods, ready meals.\n\nTests: Nutritional profiling, shelf-life, microbial safety, additive levels.',
+  'Raw Agricultural Commodities': 'Grains, oilseeds, cotton, crops.\n\nTests: Moisture, pesticide residues, GMO testing, grading parameters.',
+  'Organic Products': 'Organic fruits, vegetables, grains, processed foods.\n\nTests: Pesticide-free certification, chemical residues, authenticity verification.',
+  'Planting Materials': 'Seeds, saplings.\n\nTests: Germination rate, purity, pest/pathogen presence.',
+  'Potable and Process Water': 'Water for production, cleaning, or as an ingredient.\n\nTests: Chemical purity (heavy metals, nitrates), microbial contamination (coliforms), pH.',
+  'Packaging Materials': 'Plastic containers, films, paper, metal cans.\n\nTests: Chemical migration (BPA, phthalates), heavy metal leaching, material safety.',
+  'Feed and Fodder': 'Cattle, poultry, fish feed.\n\nTests: Nutritional content (protein, fiber), contaminants (aflatoxins), microbial safety.',
+  'Others': 'Other food testing requirements'
+};
+
 const FOOD_CATEGORIES = [
-  'Dairy products and analogues',
-  'Fats and oils, and fat emulsions',
-  'Edible ices, including sherbet and sorbet',
-  'Fruits, vegetables, seaweeds, nuts, and seeds',
-  'Confectionery',
-  'Cereals, grains, roots, tubers, pulses, and legumes',
-  'Bakery products',
-  'Meat and meat products including poultry',
-  'Fish and fish products, including molluscs, crustaceans, and echinoderms',
-  'Eggs and egg products',
-  'Sweeteners, including honey',
-  'Salts, spices, soups, sauces, salads, and protein products',
-  'Foodstuffs for particular nutritional uses',
-  'Beverages, excluding dairy products',
-  'Ready-to-eat savouries',
-  'Substances added to food',
-  'Standardised Food Product',
-  'Indian Sweets and Snacks',
-  'Hemp Seeds and Seed Products',
+  'Cereals, Pulses, and By-Products',
+  'Milk and Dairy Products',
+  'Fruits and Vegetables',
+  'Meat and Meat Products',
+  'Spices and Condiments',
+  'Beverages',
+  'Confectionery and Bakery Products',
+  'Oils and Fats',
+  'Nutraceuticals and Functional Foods',
+  'Ready-to-Eat and Processed Foods',
+  'Raw Agricultural Commodities',
+  'Organic Products',
+  'Planting Materials',
+  'Potable and Process Water',
+  'Packaging Materials',
+  'Feed and Fodder',
   'Others'
 ];
 
@@ -188,9 +201,16 @@ export default function ChatbotWidget({ isOpen, onToggle, isIframe = false }: Ch
   const [isChatEnded, setIsChatEnded] = useState(false);
   const [selectedCountryCode, setSelectedCountryCode] = useState('+91');
   const [showCountryDropdown, setShowCountryDropdown] = useState(false);
+  const [availableServices, setAvailableServices] = useState<string[]>(MAIN_SERVICES);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { register, handleSubmit, formState: { errors }, reset } = useForm<VisitorData>();
+
+  // Set fixed services matching chatbot UI
+  useEffect(() => {
+    // Use only the 4 standard services as shown in chatbot
+    setAvailableServices(['Water Testing', 'Food Testing', 'Environmental Testing', 'Others']);
+  }, []);
 
   // FAQ Data with categories
   const faqData = [
@@ -626,7 +646,7 @@ export default function ChatbotWidget({ isOpen, onToggle, isIframe = false }: Ch
       }
 
       // Automatically create an enquiry for every new visitor (non-blocking)
-      createEnquiry(data, 'Initial Contact', `New visitor ${data.name} started a conversation`)
+      createEnquiry(data, 'Others', `New visitor ${data.name} started a conversation`)
         .then(() => console.log(`✅ Enquiry created for visitor: ${data.name}`))
         .catch((error) => console.warn(`⚠️ Could not create enquiry for visitor:`, error));
 
@@ -711,7 +731,7 @@ export default function ChatbotWidget({ isOpen, onToggle, isIframe = false }: Ch
           if (choice.toLowerCase() === 'yes') {
             await pushBot('Envirocare Labs offers a wide range of services! Which one are you interested in?');
             setConversationStep('select_main_service');
-            setQuickReplies([...MAIN_SERVICES, 'Back']);
+            setQuickReplies([...availableServices, 'Back']);
           } else if (choice === 'Ask a question') {
             await pushBot('Go ahead and ask me anything! 😊');
             setConversationStep('free_text');
@@ -768,7 +788,9 @@ export default function ChatbotWidget({ isOpen, onToggle, isIframe = false }: Ch
 
         case 'select_food_category': {
           localStorage.setItem('envirocareCurrentSubservice', choice);
-          await pushBot(`You selected ${choice}. Would you like to elaborate on your food testing needs?`);
+          // Show description for the selected category
+          const description = FOOD_CATEGORY_DESCRIPTIONS[choice] || `${choice} - Would you like to elaborate on your food testing needs?`;
+          await pushBot(`You selected **${choice}**\n\n${description}\n\nWould you like to share more details about your food testing needs?`);
           setConversationStep('ask_elaborate');
           setQuickReplies([...REPL_YES_NO, 'Back']);
           break;

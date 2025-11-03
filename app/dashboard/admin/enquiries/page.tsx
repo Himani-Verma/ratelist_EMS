@@ -28,24 +28,29 @@ type EnquiryFormData = {
 // Service and Sub-service mapping
 const serviceMapping: Record<string, string[]> = {
   'Food Testing': [
-    'Microbiological Testing',
-    'Chemical Testing',
-    'Nutritional Analysis',
-    'Pesticide Residue Testing',
-    'Heavy Metal Testing',
-    'Allergen Testing',
-    'Shelf Life Studies',
-    'GMO Testing'
+    'Cereals, Pulses, and By-Products',
+    'Milk and Dairy Products',
+    'Fruits and Vegetables',
+    'Meat and Meat Products',
+    'Spices and Condiments',
+    'Beverages',
+    'Confectionery and Bakery Products',
+    'Oils and Fats',
+    'Nutraceuticals and Functional Foods',
+    'Ready-to-Eat and Processed Foods',
+    'Raw Agricultural Commodities',
+    'Organic Products',
+    'Planting Materials',
+    'Potable and Process Water',
+    'Packaging Materials',
+    'Feed and Fodder',
+    'Others'
   ],
   'Water Testing': [
-    'Drinking Water Analysis',
-    'Industrial Wastewater Testing',
-    'Groundwater Testing',
-    'Surface Water Testing',
+    'Drinking Water Testing',
+    'FSSAI Compliance Water Testing',
     'Swimming Pool Water Testing',
-    'Packaged Drinking Water Testing',
-    'Effluent Testing',
-    'Seawater Testing'
+    'Others'
   ],
   'Environmental Testing': [
     'Air Quality Monitoring',

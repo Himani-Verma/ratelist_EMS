@@ -27,8 +27,15 @@ export function getConfig(): AppConfig {
     }
   }
 
-  // MongoDB URI
-  const mongodbUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/ems';
+  // MongoDB URI - REQUIRED for production
+  const mongodbUri = process.env.MONGODB_URI;
+  
+  if (!mongodbUri) {
+    if (isProduction) {
+      throw new Error('MONGODB_URI environment variable is required in production');
+    }
+    console.warn('⚠️ MONGODB_URI not set. Some features may not work.');
+  }
 
   // JWT Secret
   const jwtSecret = process.env.JWT_SECRET || 'your-secret-key-here';

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Eye, Edit, Trash2, FileText, Download, Plus } from 'lucide-react'
+import { Eye, Edit, Trash2, FileText, Download } from 'lucide-react'
 import { SavedQuotation, QuotationStatus } from '@/lib/types/quotation'
 
 interface QuotationTableProps {
@@ -151,7 +151,7 @@ export default function QuotationTable({
             {sortedQuotations.map((quotation, index) => (
               <tr 
                 key={quotation.id} 
-                className="hover:bg-blue-50 transition-colors group"
+                className="hover:bg-blue-50 transition-all duration-200 group hover:shadow-sm border-l-4 border-transparent hover:border-blue-500"
               >
                 <td className="py-4 px-6">
                   <div className="flex items-center gap-2">
@@ -194,38 +194,58 @@ export default function QuotationTable({
                   <div className="flex items-center justify-center gap-1">
                     <button
                       onClick={() => onView(quotation.id)}
-                      className="p-2 rounded-lg hover:bg-blue-100 transition-all text-gray-600 hover:text-blue-600 hover:scale-110"
-                      title="View"
+                      className="p-2 rounded-lg hover:bg-blue-100 transition-all text-gray-600 hover:text-blue-600 hover:scale-110 relative group/btn"
+                      title="View Quotation"
+                      aria-label="View quotation details"
                     >
                       <Eye className="w-4 h-4" />
+                      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover/btn:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                        View Details
+                      </span>
                     </button>
                     <button
                       onClick={() => onEdit(quotation.id)}
-                      className="p-2 rounded-lg hover:bg-green-100 transition-all text-gray-600 hover:text-green-600 hover:scale-110"
-                      title="Edit"
+                      className="p-2 rounded-lg hover:bg-green-100 transition-all text-gray-600 hover:text-green-600 hover:scale-110 relative group/btn"
+                      title="Edit Quotation"
+                      aria-label="Edit quotation"
                     >
                       <Edit className="w-4 h-4" />
+                      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover/btn:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                        Edit
+                      </span>
                     </button>
                     <button
                       onClick={() => onPreview(quotation)}
-                      className="p-2 rounded-lg hover:bg-indigo-100 transition-all text-gray-600 hover:text-indigo-600 hover:scale-110"
-                      title="Preview"
+                      className="p-2 rounded-lg hover:bg-indigo-100 transition-all text-gray-600 hover:text-indigo-600 hover:scale-110 relative group/btn"
+                      title="Preview Quotation"
+                      aria-label="Preview quotation"
                     >
                       <FileText className="w-4 h-4" />
+                      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover/btn:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                        Preview
+                      </span>
                     </button>
                     <button
-                      onClick={() => {/* TODO: Implement export */}}
-                      className="p-2 rounded-lg hover:bg-purple-100 transition-all text-gray-600 hover:text-purple-600 hover:scale-110"
-                      title="Export"
+                      onClick={() => onPreview(quotation)}
+                      className="p-2 rounded-lg hover:bg-purple-100 transition-all text-gray-600 hover:text-purple-600 hover:scale-110 relative group/btn"
+                      title="Export to PDF"
+                      aria-label="Export quotation to PDF"
                     >
                       <Download className="w-4 h-4" />
+                      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover/btn:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                        Export PDF
+                      </span>
                     </button>
                     <button
                       onClick={() => onDelete(quotation.id)}
-                      className="p-2 rounded-lg hover:bg-red-100 transition-all text-gray-600 hover:text-red-600 hover:scale-110"
-                      title="Delete"
+                      className="p-2 rounded-lg hover:bg-red-100 transition-all text-gray-600 hover:text-red-600 hover:scale-110 relative group/btn"
+                      title="Delete Quotation"
+                      aria-label="Delete quotation"
                     >
                       <Trash2 className="w-4 h-4" />
+                      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover/btn:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                        Delete
+                      </span>
                     </button>
                   </div>
                 </td>
@@ -241,13 +261,9 @@ export default function QuotationTable({
           <h3 className="text-xl font-bold mb-2 text-gray-800">
             No quotations found
           </h3>
-          <p className="text-sm text-gray-600 mb-6">
-            Generate your first quotation to get started
+          <p className="text-sm text-gray-600">
+            Click the "Generate Quotation" button above to create your first quotation
           </p>
-          <div className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors cursor-pointer">
-            <Plus className="w-5 h-5" />
-            Create First Quotation
-          </div>
         </div>
       )}
     </div>

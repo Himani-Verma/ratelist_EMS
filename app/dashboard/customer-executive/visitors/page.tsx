@@ -1693,7 +1693,7 @@ export default function ExecutiveVisitorsPage() {
                        {/* Service */}
                        {visibleColumns['Service'] && (
                          <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-900">
-                         {getServiceDisplayName(visitor.service || 'General Inquiry')}
+                         {visitor.service || 'General Inquiry'}
                        </td>
                        )}
                        

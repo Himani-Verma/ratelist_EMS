@@ -80,14 +80,23 @@ async function setupServices() {
         description: 'Comprehensive food safety and quality testing services',
         category: 'Food Testing',
         subServices: [
-          'Microbiological Testing',
-          'Chemical Testing',
-          'Nutritional Analysis',
-          'Pesticide Residue Testing',
-          'Heavy Metal Testing',
-          'Allergen Testing',
-          'Shelf Life Studies',
-          'GMO Testing'
+          'Cereals, Pulses, and By-Products',
+          'Milk and Dairy Products',
+          'Fruits and Vegetables',
+          'Meat and Meat Products',
+          'Spices and Condiments',
+          'Beverages',
+          'Confectionery and Bakery Products',
+          'Oils and Fats',
+          'Nutraceuticals and Functional Foods',
+          'Ready-to-Eat and Processed Foods',
+          'Raw Agricultural Commodities',
+          'Organic Products',
+          'Planting Materials',
+          'Potable and Process Water',
+          'Packaging Materials',
+          'Feed and Fodder',
+          'Others'
         ],
         pricing: {
           basePrice: 500,
@@ -106,14 +115,10 @@ async function setupServices() {
         description: 'Complete water quality analysis and testing services',
         category: 'Water Testing',
         subServices: [
-          'Drinking Water Analysis',
-          'Industrial Wastewater Testing',
-          'Groundwater Testing',
-          'Surface Water Testing',
+          'Drinking Water Testing',
+          'FSSAI Compliance Water Testing',
           'Swimming Pool Water Testing',
-          'Packaged Drinking Water Testing',
-          'Effluent Testing',
-          'Seawater Testing'
+          'Others'
         ],
         pricing: {
           basePrice: 300,
